@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px;
+                background:#1e293b;border-bottom:1px solid #334155;align-items:center;">
+        <a href="/" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Главная</a>
+        <a href="/products" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Товары</a>
+        <a href="/categories" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Категории</a>
+        <a href="/suppliers" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Поставщики</a>
+        <a href="/warehouses" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Склады</a>
+        <a href="/discounts" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Скидки</a>
+        <a href="/cart" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Корзина</a>
+        <a href="/build/new" style="color:#f72585;text-decoration:none;padding:8px 14px;font-weight:700;">
+            ⚙ Собрать ПК
+        </a>
+        <a href="/admin/users" style="color:#94a3b8;text-decoration:none;padding:8px 14px;">Админ</a>
+        <form th:action="@{/logout}" method="post" style="margin-left:auto;">
+            <button type="submit" style="background:#f72585;color:#fff;border:none;
+                    padding:8px 16px;border-radius:8px;cursor:pointer;">Выйти</button>
+        </form>
+    </div>
+</header>
+</body>
+</html>

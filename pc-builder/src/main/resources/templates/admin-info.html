@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Информация о пользователе</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary-color: #7209b7;
+            --accent-color: #f72585;
+            --success-color: #4cc9f0;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-light: #334155;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            border: 1px solid var(--border-color);
+        }
+        h1 {
+            color: var(--text-primary);
+            font-size: 2rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 10px;
+        }
+        .info-card {
+            background: var(--bg-dark);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid var(--border-color);
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.3);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: var(--text-secondary); font-weight: 500; }
+        .info-value { color: var(--text-primary); font-weight: 600; }
+        .role-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 3px;
+        }
+        .role-badge.admin { background: var(--accent-color); color: white; }
+        .role-badge.manager { background: var(--primary-color); color: white; }
+        .role-badge.stock_keeper { background: #28a745; color: white; }
+        .role-badge.user { background: var(--bg-light); color: var(--text-secondary); }
+        .status-active {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+        .status-inactive {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+        .btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-primary);
+        }
+        .btn-secondary:hover {
+            background: var(--primary-color);
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 8px 16px;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .back-link:hover {
+            background: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div th:insert="~{blocks/header}"></div>
+    <h1>Информация о пользователе</h1>
+
+    <div class="info-card">
+        <div class="info-row">
+            <span class="info-label">Имя пользователя</span>
+            <span class="info-value" th:text="${user_object.username}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Email</span>
+            <span class="info-value" th:text="${user_object.email}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Роли</span>
+            <span class="info-value">
+                <span th:each="role : ${user_object.roles}"
+                      th:classappend="${role.name().toLowerCase()} + ' role-badge'"
+                      th:text="${role}"></span>
+            </span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Статус</span>
+            <span class="info-value">
+                <span th:if="${user_object.active}" class="status-active">Активный</span>
+                <span th:unless="${user_object.active}" class="status-inactive">Неактивный</span>
+            </span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">ФИО</span>
+            <span class="info-value" th:text="${user_object.lastName} + ' ' + ${user_object.firstName} + ' ' + ${user_object.middleName}"></span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Телефон</span>
+            <span class="info-value" th:text="${user_object.phone}"></span>
+        </div>
+    </div>
+
+    <div>
+        <a th:href="'/admin/' + ${user_object.idUser} + '/update'" class="btn btn-primary">Редактировать</a>
+        <a href="/admin/users" class="btn btn-secondary">Назад</a>
+    </div>
+    <a href="/" class="back-link">На главную</a>
+</div>
+</body>
+</html>

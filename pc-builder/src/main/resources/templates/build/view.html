@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Сборка ПК</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+    <style>
+        body { background:#0f172a; color:#fff; font-family:'Segoe UI',sans-serif; padding:20px; }
+        .container { max-width:1100px; margin:0 auto; }
+        .card { background:#1e293b; border-radius:16px; padding:24px;
+            border:1px solid #334155; margin-bottom:20px; }
+        select, button { padding:10px; border-radius:8px; background:#0f172a;
+            color:#fff; border:1px solid #334155; }
+        button { background:linear-gradient(135deg,#4361ee,#7209b7);
+            border:none; cursor:pointer; font-weight:600; }
+        .success { background:rgba(76,201,240,.2); color:#4cc9f0; padding:15px;
+            border-radius:8px; margin:15px 0; }
+        .error { background:rgba(247,37,133,.2); color:#f72585; padding:15px;
+            border-radius:8px; margin:15px 0; }
+        .warn { background:rgba(255,193,7,.15); color:#ffc107; padding:15px;
+            border-radius:8px; margin:15px 0; }
+        table { width:100%; border-collapse:collapse; }
+        td, th { padding:12px; border-bottom:1px solid #334155; text-align:left; }
+        h2 { color:#4cc9f0; }
+    </style>
+</head>
+<body>
+<div th:insert="~{blocks/header :: header}"></div>
+<div class="container">
+
+    <h1>Сборка ПК #<span th:text="${build.id}"></span></h1>
+    <p style="color:#94a3b8;" th:text="${build.name}"></p>
+
+    <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+
+    <div class="card">
+        <h2>Компоненты</h2>
+        <table>
+            <tr th:each="type : ${types}">
+                <th style="width:200px;" th:text="${type.displayName}"></th>
+                <td>
+                    <form th:action="@{'/build/' + ${build.id} + '/add'}" method="post"
+                          style="display:flex;gap:10px;">
+                        <input type="hidden" name="type" th:value="${type}">
+                        <select name="productId" style="flex:1;">
+                            <option th:each="p : ${components[type]}"
+                                    th:value="${p.idProduct}"
+                                    th:text="${p.name} + ' — ' + ${p.price} + ' руб.'"></option>
+                        </select>
+                        <button type="submit">Выбрать</button>
+                    </form>
+                </td>
+                <td style="width:300px;">
+                    <div th:each="item : ${build.items}"
+                         th:if="${item.componentType == type}">
+                        <span th:text="${item.product.name}"></span>
+                        <form th:action="@{'/build/' + ${build.id} + '/remove'}"
+                              method="post" style="display:inline;">
+                            <input type="hidden" name="type" th:value="${type}">
+                            <button type="submit"
+                                    style="background:#f72585;padding:4px 10px;">×</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Совместимость</h2>
+
+        <div th:if="${compatibility.compatible}" class="success">
+            ✅ Все компоненты совместимы!
+        </div>
+        <div th:unless="${compatibility.compatible}" class="error">
+            ❌ <strong>Ошибки:</strong>
+            <ul>
+                <li th:each="e : ${compatibility.errors}" th:text="${e}"></li>
+            </ul>
+        </div>
+
+        <div th:if="${!compatibility.warnings.isEmpty()}" class="warn">
+            ⚠️ <strong>Предупреждения:</strong>
+            <ul>
+                <li th:each="w : ${compatibility.warnings}" th:text="${w}"></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card" style="text-align:center;">
+        <h2>Итого: <span th:text="${build.totalPrice}"></span> руб.</h2>
+        <form th:action="@{'/build/' + ${build.id} + '/checkout'}" method="post">
+            <button type="submit" th:disabled="${!compatibility.compatible}"
+                    style="font-size:1.2rem;padding:15px 40px;">
+                Оформить заказ
+            </button>
+        </form>
+    </div>
+
+</div>
+</body>
+</html>

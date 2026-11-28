@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Управление складами</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary-color: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary-color: #7209b7;
+      --accent-color: #f72585;
+      --success-color: #4cc9f0;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-light: #334155;
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      border: 1px solid var(--border-color);
+    }
+    h1 {
+      color: var(--text-primary);
+      font-size: 2rem;
+      margin-bottom: 20px;
+      border-bottom: 3px solid var(--primary-color);
+      padding-bottom: 10px;
+    }
+    h2 {
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      margin: 20px 0 15px 0;
+      padding-left: 15px;
+      border-left: 4px solid var(--primary-color);
+    }
+    .form-group { margin-bottom: 15px; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      max-width: 350px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+    .success {
+      background: rgba(76, 201, 240, 0.2);
+      color: var(--success-color);
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      border: 1px solid rgba(76, 201, 240, 0.3);
+    }
+    .error {
+      background: rgba(247, 37, 133, 0.2);
+      color: var(--accent-color);
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      border: 1px solid rgba(247, 37, 133, 0.3);
+    }
+    .field-error { color: var(--accent-color); font-size: 12px; margin-top: 5px; }
+    input[type="submit"] {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      cursor: pointer;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-color), #e11d48);
+    }
+    .btn-search {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      margin-left: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+    }
+    td {
+      background: var(--bg-dark);
+      color: var(--text-primary);
+    }
+    tr:hover td {
+      background: var(--bg-light);
+    }
+    .search-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .search-form input[type="text"], .search-form input[type="number"] {
+      width: auto;
+      margin: 0;
+    }
+    .search-form input[type="number"] {
+      padding: 10px 12px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      width: 120px;
+    }
+    .search-form a {
+      padding: 10px 20px;
+      background: var(--bg-light);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .search-form a:hover {
+      background: var(--primary-color);
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .pagination a {
+      padding: 8px 12px;
+      background: var(--bg-light);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+    }
+    .pagination a:hover {
+      background: var(--primary-color);
+    }
+    .pagination .current {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 8px 16px;
+      background: var(--bg-light);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .back-link:hover {
+      background: var(--primary-color);
+    }
+    .action-buttons {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .action-buttons form { display: inline; }
+    .action-buttons input[type="text"] {
+      width: 120px;
+      padding: 5px 8px;
+      margin: 2px;
+    }
+    .action-buttons input[type="submit"] {
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Управление складами</h1>
+
+  <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+  <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
+  <div th:if="${hasErrors}" class="error">Проверьте правильность заполнения полей</div>
+
+  <h2>Поиск склада</h2>
+  <div class="search-form">
+    <form method="get" action="/warehouses/search" style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <input type="number" name="id" placeholder="ID склада" th:value="${searchId}">
+      <input type="text" name="name" placeholder="Название склада" th:value="${searchName}">
+      <input type="submit" value="Найти" class="btn-search">
+      <a href="/warehouses">Сбросить</a>
+    </form>
+  </div>
+
+  <h2>Добавление склада</h2>
+  <form method="post" action="/warehouses/add" th:object="${warehouse}">
+    <div class="form-group">
+      <input type="text" th:field="*{name}" placeholder="Название склада" required>
+      <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="field-error"></div>
+    </div>
+    <div class="form-group">
+      <input type="text" th:field="*{address}" placeholder="Адрес" required>
+      <div th:if="${#fields.hasErrors('address')}" th:errors="*{address}" class="field-error"></div>
+    </div>
+    <input type="submit" value="Добавить склад">
+  </form>
+
+  <h2>Список складов</h2>
+  <table>
+    <thead>
+    <tr><th>ID</th><th>Название</th><th>Адрес</th><th>Действия</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="warehouse : ${warehouses}">
+      <td th:text="${warehouse.idWarehouse}"></td>
+      <td><strong th:text="${warehouse.name}"></strong></td>
+      <td th:text="${warehouse.address}"></td>
+      <td class="action-buttons">
+        <form method="post" action="/warehouses/update" style="display: inline-block;">
+          <input type="hidden" name="id" th:value="${warehouse.idWarehouse}">
+          <input type="text" name="name" th:value="${warehouse.name}" required size="12">
+          <input type="text" name="address" th:value="${warehouse.address}" required size="15">
+          <input type="submit" value="Обновить" style="background: #ffc107; color: #333;">
+        </form>
+        <form method="post" action="/warehouses/delete" style="display: inline-block;">
+          <input type="hidden" name="id" th:value="${warehouse.idWarehouse}">
+          <input type="submit" value="Удалить" class="btn-danger" onclick="return confirm('Вы уверены, что хотите удалить склад?')">
+        </form>
+      </td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(warehouses)}">
+      <td colspan="4" style="text-align: center;">Нет складов</td>
+    </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination" th:if="${totalPages > 1}">
+    <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+      <a th:href="@{/warehouses(page=${i}, size=${pageSize})}"
+         th:classappend="${currentPage == i} ? 'current' : ''"
+         th:text="${i + 1}"></a>
+    </span>
+  </div>
+
+  <a href="/" class="back-link">На главную</a>
+</div>
+</body>
+</html>

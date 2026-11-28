@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Управление отзывами</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --primary-color: #4361ee;
+      --primary-dark: #3a56d4;
+      --secondary-color: #7209b7;
+      --accent-color: #f72585;
+      --success-color: #4cc9f0;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-light: #334155;
+      --text-primary: #ffffff;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      border: 1px solid var(--border-color);
+    }
+    h1 {
+      color: var(--text-primary);
+      font-size: 2rem;
+      margin-bottom: 20px;
+      border-bottom: 3px solid var(--primary-color);
+      padding-bottom: 10px;
+    }
+    h2 {
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      margin: 20px 0 15px 0;
+      padding-left: 15px;
+      border-left: 4px solid var(--primary-color);
+    }
+    .form-group { margin-bottom: 15px; }
+    input, select {
+      width: 100%;
+      max-width: 350px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: var(--bg-dark);
+      color: var(--text-primary);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+    select option { background: var(--bg-dark); color: var(--text-primary); }
+    .success {
+      background: rgba(76, 201, 240, 0.2);
+      color: var(--success-color);
+      padding: 10px 15px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      border: 1px solid rgba(76, 201, 240, 0.3);
+    }
+    input[type="submit"] {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border: none;
+      cursor: pointer;
+      padding: 10px 20px;
+      width: auto;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    input[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, var(--accent-color), #e11d48);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+    }
+    td {
+      background: var(--bg-dark);
+      color: var(--text-primary);
+    }
+    tr:hover td {
+      background: var(--bg-light);
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 8px 16px;
+      background: var(--bg-light);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .back-link:hover {
+      background: var(--primary-color);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div th:insert="~{blocks/header}"></div>
+  <h1>Управление отзывами</h1>
+
+  <h2>Добавление отзыва</h2>
+  <form method="post" action="/reviews/add">
+    <div>
+      <select name="userId" required>
+        <option value="">Выберите пользователя</option>
+        <option th:each="user : ${users}" th:value="${user.idUser}" th:text="${user.username}"></option>
+      </select>
+    </div>
+    <div>
+      <select name="productId" required>
+        <option value="">Выберите товар</option>
+        <option th:each="prod : ${products}" th:value="${prod.idProduct}" th:text="${prod.name}"></option>
+      </select>
+    </div>
+    <div>
+      <select name="rating">
+        <option value="5">5 - Отлично</option>
+        <option value="4">4 - Хорошо</option>
+        <option value="3">3 - Средне</option>
+        <option value="2">2 - Плохо</option>
+        <option value="1">1 - Ужасно</option>
+      </select>
+    </div>
+    <div><input type="text" placeholder="Текст отзыва" name="reviewText" required></div>
+    <div>
+      <select name="status">
+        <option value="true">Опубликован</option>
+        <option value="false">Скрыт</option>
+      </select>
+    </div>
+    <input type="submit" value="Добавить отзыв">
+  </form>
+
+  <h2>Список отзывов</h2>
+  <table>
+    <thead>
+    <tr><th>Пользователь</th><th>Товар</th><th>Оценка</th><th>Отзыв</th><th>Дата</th><th>Статус</th><th>Действия</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="review : ${reviews}">
+      <td th:text="${review.user.username}"></td>
+      <td th:text="${review.product.name}"></td>
+      <td th:text="${review.rating} + '⭐'"></td>
+      <td th:text="${review.reviewText}"></td>
+      <td th:text="${review.reviewDate}"></td>
+      <td th:text="${review.status} ? 'Опубликован' : 'Скрыт'"></td>
+      <td>
+        <form method="post" action="/reviews/update" style="display:inline">
+          <input type="hidden" name="id" th:value="${review.idReview}">
+          <select name="userId">
+            <option th:each="user : ${users}" th:value="${user.idUser}" th:text="${user.username}" th:selected="${user.idUser == review.user.idUser}"></option>
+          </select>
+          <select name="productId">
+            <option th:each="prod : ${products}" th:value="${prod.idProduct}" th:text="${prod.name}" th:selected="${prod.idProduct == review.product.idProduct}"></option>
+          </select>
+          <select name="rating">
+            <option value="5" th:selected="${review.rating == 5}">5</option>
+            <option value="4" th:selected="${review.rating == 4}">4</option>
+            <option value="3" th:selected="${review.rating == 3}">3</option>
+            <option value="2" th:selected="${review.rating == 2}">2</option>
+            <option value="1" th:selected="${review.rating == 1}">1</option>
+          </select>
+          <input type="text" name="reviewText" th:value="${review.reviewText}" required size="20">
+          <select name="status">
+            <option value="true" th:selected="${review.status}">Опубликован</option>
+            <option value="false" th:selected="${!review.status}">Скрыт</option>
+          </select>
+          <input type="submit" value="Обновить">
+        </form>
+        <form method="post" action="/reviews/delete" style="display:inline">
+          <input type="hidden" name="id" th:value="${review.idReview}">
+          <input type="submit" value="Удалить" onclick="return confirm('Вы уверены?')" class="btn-danger">
+        </form>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

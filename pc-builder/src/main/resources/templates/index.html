@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>PC Master</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+<div th:insert="~{blocks/header :: header}"></div>
+<main style="padding:60px 20px;text-align:center;">
+    <h1 style="font-size:3rem;background:linear-gradient(135deg,#4361ee,#f72585);
+               -webkit-background-clip:text;-webkit-text-fill-color:transparent;">
+        PC Master
+    </h1>
+    <p style="color:#94a3b8;font-size:1.2rem;margin:20px 0 40px;">
+        Магазин комплектующих и конфигуратор сборок
+    </p>
+    <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+        <a href="/products" class="btn btn--primary">Каталог</a>
+        <a href="/build/new" class="btn btn--primary" style="background:#f72585;">Собрать ПК</a>
+        <a href="/cart" class="btn btn--primary">Корзина</a>
+    </div>
+</main>
+</body>
+</html>
